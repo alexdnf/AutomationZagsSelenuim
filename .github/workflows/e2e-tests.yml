@@ -51,7 +51,7 @@ jobs:
         env:
           HEADLESS: "true"
         run: |
-          python -m pytest tests/ -v
+          python -m pytest -v
 
       - name: Stop services
         if: always()
