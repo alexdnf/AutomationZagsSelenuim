@@ -1,0 +1,58 @@
+name: E2E Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Start Docker Compose
+        run: |
+          docker compose up -d
+          sleep 30
+
+      - name: Start Java Application
+        run: |
+          java "-Dspring.datasource.url=jdbc:mysql://localhost:3306/app" -jar ./artifacts/aqa-shop.jar > app.log 2>&1 &
+          sleep 30
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 🔥 ИЗМЕНЕНИЕ 1: Устанавливаем браузер (Chrome) для Selenium
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: 'stable'
+
+      - name: Run tests
+        env:
+          HEADLESS: "true"
+        run: |
+          python -m pytest tests/ -v
+
+      - name: Stop services
+        if: always()
+        run: docker compose down -v

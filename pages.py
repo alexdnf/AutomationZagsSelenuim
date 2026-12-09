@@ -51,8 +51,9 @@ class CardFormPage:
 
     _SUBMIT_BUTTON = (By.XPATH, "//button[contains(., 'Продолжить')]")
 
-    _SUCCESS_NOTIFICATION = (By.XPATH, "//*[normalize-space(.)='Операция одобрена Банком.']")
-    _DECLINE_NOTIFICATION = (By.XPATH, "//*[normalize-space(.)='Ошибка! Банк отказал в проведении операции.']")
+
+    _NOTIFICATION_TITLE = (By.CLASS_NAME, "notification__title")
+    _NOTIFICATION_CONTENT = (By.CLASS_NAME, "notification__content")
 
     def __init__(self, driver: WebDriver, wait: WebDriverWait):
         self.driver = driver
@@ -98,11 +99,11 @@ class CardFormPage:
     def get_header2_text(self) -> str:
         return self.wait.until(EC.visibility_of_element_located(self._FORM_HEADER)).text
 
-    def get_success_notification_text(self) -> str:
-        return self.wait.until(EC.visibility_of_element_located(self._SUCCESS_NOTIFICATION)).text
+    def get_notification_title(self) -> str:
+        return self.wait.until(EC.visibility_of_element_located(self._NOTIFICATION_TITLE)).text
 
-    def get_decline_notification_text(self) -> str:
-        return self.wait.until(EC.visibility_of_element_located(self._DECLINE_NOTIFICATION)).text
+    def get_notification_content(self) -> str:
+        return self.wait.until(EC.visibility_of_element_located(self._NOTIFICATION_CONTENT)).text
 
     def get_field_error_text(self, field_index: int) -> str:
         return self._get_error(field_index).text
