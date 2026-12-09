@@ -1,0 +1,1 @@
+[![E2E Tests](https://github.com/alexdnf/AutomationZagsSelenuim/actions/workflows/e2e-tests.yml/badge.svg)](https://github.com/alexdnf/AutomationZagsSelenuim/actions/workflows/e2e-tests.yml)
