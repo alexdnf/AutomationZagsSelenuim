@@ -13,3 +13,4 @@ requests
 
 # Для отправки форм и работы с JSON (часто нужно)
 python-dotenv
+allure-python-commons
