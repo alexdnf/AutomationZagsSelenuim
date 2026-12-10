@@ -1,4 +1,6 @@
 import os
+
+import allure
 import pytest
 from faker import Faker
 from selenium import webdriver
@@ -7,7 +9,7 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 
 @pytest.fixture
-def driver():
+def driver(request):
     options = Options()
     options.add_argument("--window-size=1280,720")
     if os.getenv("CI"):
@@ -17,7 +19,25 @@ def driver():
 
     drv = webdriver.Chrome(options=options)
     yield drv
+    if request.node.rep_call.failed:
+        allure.attach(
+            drv.get_screenshot_as_png(),
+            name="failure_screenshot",
+            attachment_type=allure.attachment_type.PNG,
+        )
+        allure.attach(
+            drv.page_source,
+            name="page_source",
+            attachment_type=allure.attachment_type.HTML,
+        )
     drv.quit()
+
+
+@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    setattr(item, "rep_" + rep.when, rep)
 
 @pytest.fixture
 def wait(driver):
